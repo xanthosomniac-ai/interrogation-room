@@ -1,4 +1,4 @@
-THE INTERROGRATION ROOM — Repo-to-Interview and Code Auditor
+THE INTERROGATION ROOM — Repo-to-Interview and Code Auditor
 
 A dark-mode developer tool built for the Havkfinity27 hackathon. Paste any public GitHub repository URL, let the Python backend audit its code and flag concrete security or edge-case risks, and defend your code in a live voice interview pinned to the exact file:line.
 
@@ -12,7 +12,7 @@ https://interrogation-room-z88y.onrender.com
 
 Note: On the very first request after sitting idle, the free Render backend may take around 30 to 40 seconds to wake up.
 
-DEMO VEDIO-
+DEMO VIDEO-
 
 Watch Demo: https://your-demo-link
 
@@ -111,20 +111,20 @@ GITHUB_TOKEN — Optional — Increases GitHub API rate limit
 
 DEPLOYMENT-
 
-- Frontend: Deployed on Netlify from /frontend folder
-- Backend: Deployed on Render using uvicorn main:app
+- Frontend: Deployed on Netlify from /frontend 
+- Backend: Deployed on Render using
+  uvicorn main:app --host 0.0.0.0 --port $PORT
 
 FUTURE IMPROVEMENTS-
 
-- Support for private repos via GitHub OAuth
-- PDF export of Verdict Report
+- Private repo support via GitHub OAuth
+- PDF export of Verdict Reports
 - Multi-language voice support
 - Save interview history
+- Full Gemini-graded scoring for spoken defenses
 
 TEAM - TINY PEBBLES
-
 Built for Havkfinity27 Hackathon
 
 License
-
 MIT License
