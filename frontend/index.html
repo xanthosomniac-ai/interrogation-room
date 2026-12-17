@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Interrogation Room — Repo-to-Interview &amp; Code Auditor</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            room: {
+              bg: '#08090B',
+              surface: '#0E1014',
+              elevated: '#14171D',
+              border: '#1F242D',
+              muted: '#7A8494',
+              lime: '#A3E635',
+              limeDim: 'rgba(163, 230, 53, 0.12)',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="min-h-screen bg-room-bg text-gray-100 antialiased selection:bg-room-lime selection:text-black flex flex-col">
+
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-30 border-b hairline bg-room-bg/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-2.5 h-2.5 rounded-full bg-room-lime shadow-[0_0_10px_#A3E635] shrink-0"></div>
+        <span class="font-mono text-xs sm:text-sm font-semibold tracking-wider uppercase text-white truncate">
+          Interrogation Room
+        </span>
+        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono uppercase tracking-widest bg-room-elevated text-room-muted border hairline">
+          Havkfinity27
+        </span>
+      </div>
+
+      <nav aria-label="Workflow steps" class="hidden md:flex items-center gap-1.5 font-mono text-[11px]">
+        <button type="button" data-nav="intake" class="step-pill px-2.5 py-1 rounded transition-colors">01 Intake</button>
+        <span class="text-gray-700">/</span>
+        <button type="button" data-nav="briefing" class="step-pill px-2.5 py-1 rounded transition-colors">02 Briefing</button>
+        <span class="text-gray-700">/</span>
+        <button type="button" data-nav="interrogation" class="step-pill px-2.5 py-1 rounded transition-colors">03 Interview</button>
+        <span class="text-gray-700">/</span>
+        <button type="button" data-nav="verdict" class="step-pill px-2.5 py-1 rounded transition-colors">04 Verdict</button>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="modeBadge" class="hidden text-[11px] font-mono px-2.5 py-1 rounded border hairline bg-room-surface text-room-muted"></span>
+        <span id="judgeBadge" class="hidden text-xs font-mono text-room-muted border hairline bg-room-surface px-2.5 py-1 rounded"></span>
+        <button id="resetBtn" type="button" class="hidden text-xs font-mono text-gray-400 hover:text-white border hairline hover:border-gray-600 px-2.5 py-1 rounded transition-colors">
+          New Repo
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 bg-room-elevated border border-room-lime/40 text-xs font-mono text-white px-3.5 py-2.5 rounded-lg shadow-xl">
+    <span class="w-2 h-2 rounded-full bg-room-lime"></span>
+    <span id="toastMsg">Ready</span>
+  </div>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- SCREEN 1: INTAKE -->
+    <section id="screen-intake" class="max-w-xl mx-auto mt-4 sm:mt-10">
+      <div class="mb-6">
+        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-room-limeDim border border-room-lime/25 text-room-lime font-mono text-[11px] uppercase tracking-wider mb-4">
+          <span>Python AST + Live Voice Auditor</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
+          Paste a repo. Defend your code.
+        </h1>
+        <p class="mt-2 text-sm text-room-muted leading-relaxed">
+          Our Python backend maps your architecture in seconds, flags security and edge-case gaps, and interrogates you live—citing exact files and lines.
+        </p>
+      </div>
+
+      <form id="intakeForm" class="bg-room-surface border hairline rounded-xl p-5 sm:p-6 space-y-5 shadow-2xl">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="judgeName" class="block font-mono text-[11px] uppercase tracking-wider text-room-muted mb-1.5">Judge / Reviewer Name</label>
+            <input id="judgeName" type="text" required value="A. Sharma" placeholder="e.g. A. Sharma"
+              class="w-full bg-room-bg border hairline focus:border-room-lime focus:outline-none rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-gray-600 transition-colors" />
+          </div>
+          <div>
+            <label for="accessCode" class="block font-mono text-[11px] uppercase tracking-wider text-room-muted mb-1.5">Hackathon Passcode</label>
+            <input id="accessCode" type="password" required value="HAVK-27" placeholder="HAVK-27"
+              class="w-full bg-room-bg border hairline focus:border-room-lime focus:outline-none rounded-lg px-3.5 py-2.5 text-sm font-mono text-white placeholder-gray-600 transition-colors" />
+          </div>
+        </div>
+
+        <div>
+          <label for="repoUrl" class="block font-mono text-[11px] uppercase tracking-wider text-room-muted mb-1.5">GitHub Repository URL</label>
+          <input id="repoUrl" type="url" required value="https://github.com/havkfinity/fin-ledger-api" placeholder="https://github.com/username/repository"
+            class="w-full bg-room-bg border hairline focus:border-room-lime focus:outline-none rounded-lg px-3.5 py-2.5 text-sm font-mono text-white placeholder-gray-600 transition-colors" />
+        </div>
+
+        <button id="analyzeBtn" type="submit"
+          class="w-full bg-room-lime hover:bg-lime-300 text-black font-semibold text-sm py-3 px-4 rounded-lg transition-all lime-glow flex items-center justify-center gap-2">
+          <span>Analyze Repo &amp; Enter Room</span>
+          <span class="font-mono text-xs">-&gt;</span>
+        </button>
+
+        <div id="scanProgress" class="hidden border-t hairline pt-4 space-y-2.5">
+          <div class="flex items-center justify-between text-xs font-mono">
+            <span id="scanStatusText" class="text-room-lime">Connecting to Python analyzer...</span>
+            <span id="scanPercent" class="text-room-muted">15%</span>
+          </div>
+          <div class="w-full h-1.5 bg-room-bg rounded-full overflow-hidden">
+            <div id="scanBar" class="h-full bg-room-lime transition-all duration-300" style="width: 15%"></div>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- SCREEN 2: BRIEFING -->
+    <section id="screen-briefing" class="hidden space-y-6">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b hairline pb-5">
+        <div>
+          <div class="flex items-center gap-2.5 font-mono text-xs text-room-lime mb-1.5">
+            <span>SCAN COMPLETE</span>
+            <span class="text-gray-600">|</span>
+            <span id="briefingRepoName" class="text-gray-300"></span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-semibold text-white">Architecture &amp; Risk Briefing</h2>
+          <p id="briefingSummary" class="text-sm text-room-muted mt-1 max-w-2xl"></p>
+        </div>
+        <button id="startInterviewBtn" type="button"
+          class="shrink-0 bg-room-lime hover:bg-lime-300 text-black font-semibold text-sm py-2.5 px-5 rounded-lg transition-all lime-glow">
+          Begin Live Voice Interview -&gt;
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-room-surface border hairline rounded-lg p-3.5">
+          <div class="font-mono text-[11px] uppercase text-room-muted">Files Scanned</div>
+          <div id="metricFiles" class="mt-1 text-xl font-mono font-semibold text-white">0</div>
+        </div>
+        <div class="bg-room-surface border hairline rounded-lg p-3.5">
+          <div class="font-mono text-[11px] uppercase text-room-muted">Critical / High</div>
+          <div id="metricHigh" class="mt-1 text-xl font-mono font-semibold text-amber-400">0</div>
+        </div>
+        <div class="bg-room-surface border hairline rounded-lg p-3.5">
+          <div class="font-mono text-[11px] uppercase text-room-muted">Total Risks</div>
+          <div id="metricEdge" class="mt-1 text-xl font-mono font-semibold text-room-lime">0</div>
+        </div>
+        <div class="bg-room-surface border hairline rounded-lg p-3.5">
+          <div class="font-mono text-[11px] uppercase text-room-muted">Primary Stack</div>
+          <div id="metricStack" class="mt-1 text-sm font-mono font-medium text-white truncate">-</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-1.5 font-mono text-xs" id="severityFilters">
+          <button type="button" data-sev="ALL" class="sev-btn px-3 py-1.5 rounded-md bg-room-elevated text-white border hairline">All Risks</button>
+          <button type="button" data-sev="CRITICAL" class="sev-btn px-3 py-1.5 rounded-md text-room-muted hover:text-white border border-transparent">Critical</button>
+          <button type="button" data-sev="HIGH" class="sev-btn px-3 py-1.5 rounded-md text-room-muted hover:text-white border border-transparent">High</button>
+          <button type="button" data-sev="MEDIUM" class="sev-btn px-3 py-1.5 rounded-md text-room-muted hover:text-white border border-transparent">Medium</button>
+        </div>
+        <span class="text-xs font-mono text-room-muted">Click any risk card to inspect its flagged lines</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div id="riskList" class="lg:col-span-7 space-y-3"></div>
+        <div class="lg:col-span-5 bg-room-surface border hairline rounded-xl overflow-hidden flex flex-col">
+          <div class="px-4 py-2.5 border-b hairline bg-room-elevated flex items-center justify-between">
+            <span id="previewFileTitle" class="font-mono text-xs text-gray-200">-</span>
+            <span id="previewLineBadge" class="font-mono text-[11px] text-room-lime">-</span>
+          </div>
+          <div id="previewCodeBox" class="p-4 font-mono text-xs leading-6 overflow-x-auto code-scroll flex-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: INTERROGATION ROOM -->
+    <section id="screen-interrogation" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b hairline pb-4">
+        <div class="flex items-center gap-3">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-red-500/10 border border-red-500/30 text-red-400 font-mono text-[11px] uppercase">
+            <span class="w-1.5 h-1.5 rounded-full bg-red-400 animate-pulse"></span>
+            Live Session
+          </span>
+          <span id="questionCounter" class="font-mono text-xs text-room-muted">Question 1</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="ttsToggleBtn" type="button" class="text-xs font-mono px-3 py-1.5 rounded border hairline bg-room-surface text-gray-300">
+            AI Voice: ON
+          </button>
+          <button id="endEarlyBtn" type="button" class="text-xs font-mono px-3 py-1.5 rounded border hairline bg-room-surface text-room-muted hover:text-white">
+            Finish &amp; Score
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-6 bg-room-surface border hairline rounded-xl p-5 flex flex-col justify-between min-h-[460px]">
+          <div>
+            <div class="bg-room-bg border hairline rounded-lg p-4 mb-4 flex items-center justify-between gap-4">
+              <div class="flex items-center gap-3">
+                <div id="waveContainer" class="flex items-center gap-1 h-8">
+                  <span class="wave-bar w-1 h-4 bg-room-lime rounded-full"></span>
+                  <span class="wave-bar w-1 h-7 bg-room-lime rounded-full" style="animation-delay:0.1s"></span>
+                  <span class="wave-bar w-1 h-5 bg-room-lime rounded-full" style="animation-delay:0.2s"></span>
+                  <span class="wave-bar w-1 h-8 bg-room-lime rounded-full" style="animation-delay:0.3s"></span>
+                  <span class="wave-bar w-1 h-6 bg-room-lime rounded-full" style="animation-delay:0.15s"></span>
+                </div>
+                <div>
+                  <div id="voiceStateLabel" class="font-mono text-xs text-white">Interrogator Ready</div>
+                  <div class="font-mono text-[11px] text-room-muted">Click Mic Speak or type your defense</div>
+                </div>
+              </div>
+              <button id="replayQuestionBtn" type="button" class="text-[11px] font-mono px-2.5 py-1 rounded bg-room-elevated border hairline text-gray-300">
+                Replay Audio
+              </button>
+            </div>
+            <div id="transcriptLog" class="space-y-3 max-h-[250px] overflow-y-auto code-scroll pr-1"></div>
+          </div>
+
+          <div class="mt-4 pt-4 border-t hairline flex gap-2">
+            <button id="micBtn" type="button" class="shrink-0 px-3.5 py-2.5 rounded-lg border hairline bg-room-elevated hover:border-room-lime text-xs font-mono text-white transition-colors">
+              Mic Speak
+            </button>
+            <input id="answerInput" type="text" placeholder="Speak with Mic or type your defense..."
+              class="flex-1 bg-room-bg border hairline focus:border-room-lime focus:outline-none rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-gray-600" />
+            <button id="submitAnswerBtn" type="button" class="shrink-0 bg-room-lime hover:bg-lime-300 text-black font-semibold text-xs px-4 py-2.5 rounded-lg">
+              Submit
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 bg-room-surface border hairline rounded-xl overflow-hidden flex flex-col min-h-[460px]">
+          <div class="px-4 py-3 border-b hairline bg-room-elevated flex items-center justify-between gap-2">
+            <span id="pinnedFileName" class="font-mono text-xs text-white truncate">-</span>
+            <span id="pinnedLineTag" class="font-mono text-[11px] px-2 py-0.5 rounded bg-room-limeDim text-room-lime border border-room-lime/30 shrink-0">-</span>
+          </div>
+          <div id="pinnedRiskBanner" class="px-4 py-2.5 bg-amber-500/10 border-b border-amber-500/20 text-xs text-amber-200 font-mono"></div>
+          <div id="pinnedCodeView" class="p-4 font-mono text-xs leading-6 overflow-auto code-scroll flex-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: VERDICT -->
+    <section id="screen-verdict" class="hidden space-y-6">
+      <div class="bg-room-surface border hairline rounded-xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="space-y-2">
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-room-limeDim border border-room-lime/30 text-room-lime font-mono text-[11px] uppercase">
+            <span>Final Interrogation Verdict</span>
+          </div>
+          <h2 id="verdictHeadline" class="text-2xl sm:text-3xl font-semibold text-white">Verdict</h2>
+          <p class="text-sm text-room-muted max-w-xl">Review your scores, weak points, and concrete code fixes below.</p>
+        </div>
+        <div class="flex items-center gap-5 shrink-0 bg-room-bg border hairline rounded-xl px-6 py-4">
+          <div class="text-center">
+            <div id="finalScoreNum" class="text-4xl font-mono font-bold text-room-lime">0</div>
+            <div class="font-mono text-[10px] uppercase tracking-wider text-room-muted mt-0.5">Score / 100</div>
+          </div>
+          <div class="h-12 w-px bg-room-border"></div>
+          <div class="space-y-1.5 text-xs font-mono">
+            <div class="flex justify-between gap-4"><span class="text-room-muted">Security</span><span id="scoreSec" class="text-white">-</span></div>
+            <div class="flex justify-between gap-4"><span class="text-room-muted">Edge Cases</span><span id="scoreEdge" class="text-white">-</span></div>
+            <div class="flex justify-between gap-4"><span class="text-room-muted">Clarity</span><span id="scoreClarity" class="text-room-lime">-</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-mono text-xs uppercase tracking-wider text-room-muted">Question Breakdown &amp; Suggested Fixes</h3>
+          <button id="restartBtn" type="button" class="text-xs font-mono bg-room-lime hover:bg-lime-300 text-black font-semibold px-4 py-2 rounded-lg">
+            Interrogate Another Repo
+          </button>
+        </div>
+        <div id="verdictCards" class="space-y-4"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="app.js?v=3"></script>
+</body>
+</html>
