@@ -16,6 +16,8 @@ DEMO VEDIO-
 
 Watch Demo: https://your-demo-link
 
+Pitch Deck (PDF): [View Slides](pitch-deck.pdf)
+
 FEATURES-
 
 - Repo Audit: Paste any public GitHub repo URL and get an instant audit
