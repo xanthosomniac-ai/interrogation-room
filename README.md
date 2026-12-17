@@ -5,7 +5,7 @@ A dark-mode developer tool built for the Havkfinity27 hackathon. Paste any publi
 LIVE LINKS-
 
 App (Frontend — Netlify):
-https://zesty-kitsune-3529f9.netlify.app
+https://interrogation-room-havk27.netlify.app
 
 API (Backend — Render):
 https://interrogation-room-z88y.onrender.com
